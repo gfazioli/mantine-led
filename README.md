@@ -1,6 +1,6 @@
 # Mantine Led Component
 
-<img  alt="Mantine Led" src="https://github.com/gfazioli/mantine-led/blob/master/logo.jpeg" />
+<img  alt="Mantine Led" src="https://mantine-extensions.vercel.app/images/mantine-led.jpeg" />
 
 <div align="center">
 
