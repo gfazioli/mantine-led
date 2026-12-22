@@ -42,7 +42,7 @@ The [Mantine Led](https://gfazioli.github.io/mantine-led/) component is a highly
 
 > [!note]
 >
-> → [Demo and Documentation](https://gfazioli.github.io/mantine-led/) → [Youtube Video](https://www.youtube.com/playlist?list=PL85tTROKkZrWyqCcmNCdWajpx05-cTal4) → [More Mantine Components](https://mantine-extensions.vercel.app/)
+> → [Demo and Documentation](https://gfazioli.github.io/mantine-led/) → [More Mantine Components](https://mantine-extensions.vercel.app/)
 
 ## Installation
 
