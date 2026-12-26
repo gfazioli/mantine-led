@@ -7,6 +7,7 @@ const code = `
 import { useState } from 'react';
 import { Button, Group, Stack } from '@mantine/core';
 import { Led } from '@gfazioli/mantine-led';
+import { useDisclosure } from '@mantine/hooks';
 
 function Demo() {
   const [value, { open, close, toggle }] = useDisclosure(false);

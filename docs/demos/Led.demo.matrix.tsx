@@ -11,7 +11,7 @@ const heartPattern = [
 ];
 
 const code = `
-import { Stack, Text } from '@mantine/core';
+import { Group, Stack, Text } from '@mantine/core';
 import { Led } from '@gfazioli/mantine-led';
 
 const heartPattern = [
