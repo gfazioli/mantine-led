@@ -173,7 +173,7 @@ The color of an LED says nothing to a screen reader, so its words have to: "API:
 
 ### Led
 
-- A `label` is its name. With no string label the name is the `tooltip`, if it is a string; with both, the tooltip is the description. `description` replaces it
+- A `label` is its name. With no label the name is the `tooltip`, if it is a string; with both, the tooltip is the description. `description` replaces it
 - With no `label` and no string `tooltip`, give it an `aria-label`:
 
 ```tsx
@@ -181,7 +181,7 @@ The color of an LED says nothing to a screen reader, so its words have to: "API:
 ```
 
 - When the words beside it already say its state, mark it as decoration with `aria-hidden`: it is then no Tab stop either
-- An LED with words is a `status` region, which screen readers announce when its text changes. One with no words has no role, so nothing is announced
+- An LED with words is a `status` region. To have a change announced, change a visible `label`: a new `aria-label` alone may not be read. Give it words from the start too, such as "API: checking", because one with no words is no region at all
 - With `onChange` it is a `switch`, with `aria-checked` and the Enter and Space keys. A switch always needs a name
 - The tooltip opens on hover, on focus and on touch, whatever its content. With a tooltip that is not a string, add a `label` or an `aria-label`
 

@@ -106,19 +106,24 @@ describe('Led', () => {
     ['a string tooltip', <Led key="b" tooltip="Service unavailable" />, 'Service unavailable'],
     ['an aria-label', <Led key="c" aria-label="Power: on" />, 'Power: on'],
     ['an aria-label over the label', <Led key="d" label="API" aria-label="API: on" />, 'API: on'],
+    ['a title', <Led key="e" title="Online" />, 'Online'],
   ])('has role="status" and is named by %s', (_, ui, name) => {
     render(ui);
     expect(screen.getByRole('status', { name })).toBeInTheDocument();
   });
 
   it('keeps role="status" when the label is an element, which is read as its content', () => {
-    render(<Led label={<b>Online</b>} />);
-    expect(screen.getByRole('status')).toHaveTextContent('Online');
+    render(<Led label={<b>Online</b>} tooltip="Since 9:40" />);
+    const led = screen.getByRole('status');
+    expect(led).toHaveTextContent('Online');
+    expect(led).not.toHaveAttribute('aria-label');
+    expect(led).toHaveAttribute('aria-description', 'Since 9:40');
   });
 
   it.each([
     ['no label', <Led key="a" />],
     ['an empty label', <Led key="b" label="" />],
+    ['a label that is off', <Led key="c" label={false} />],
   ])('is not a status region with %s: there is nothing to announce', (_, ui) => {
     const { container } = render(ui);
     expect(screen.queryByRole('status')).toBeNull();
@@ -231,6 +236,25 @@ describe('Led', () => {
     render(<Led label="API" tooltip="Down since 9:40" />);
     const led = screen.getByRole('status', { name: 'API' });
     expect(led).toHaveAttribute('aria-description', 'Down since 9:40');
+  });
+
+  it.each([
+    ['aria-label', { 'aria-label': 'API: offline' }],
+    ['aria-labelledby', { 'aria-labelledby': 'heading' }],
+  ])('gives a string tooltip as the description when %s is the name', (_, attributes) => {
+    render(
+      <>
+        <h2 id="heading">API: offline</h2>
+        <Led tooltip="Refused since 9:40" {...attributes} />
+      </>
+    );
+    const led = screen.getByRole('status', { name: 'API: offline' });
+    expect(led).toHaveAttribute('aria-description', 'Refused since 9:40');
+  });
+
+  it('does not repeat a tooltip that is already the name', () => {
+    render(<Led tooltip="Refused since 9:40" />);
+    expect(screen.getByRole('status')).not.toHaveAttribute('aria-description');
   });
 
   it('keeps the description of the caller over the tooltip', () => {
