@@ -244,19 +244,18 @@ export const Led = polymorphicFactory<LedFactory>((_props) => {
   });
 
   const isInteractive = !!onChange;
-  const hasLabel = label !== undefined && label !== null && label !== '';
+  // React renders nothing for these, so `label={isOpen && 'Open'}` is a label only when open.
+  const hasLabel =
+    label !== undefined && label !== null && label !== '' && typeof label !== 'boolean';
 
-  // The caller's own `aria-*` are in `others`, written after these, so they always win.
-  const aria = others as React.AriaAttributes;
-  const name =
-    typeof label === 'string' && label ? label : typeof tooltip === 'string' ? tooltip : undefined;
-  const hasWords = !!(
-    name ||
-    hasLabel ||
-    description ||
-    aria['aria-label'] ||
-    aria['aria-labelledby']
-  );
+  // The caller's own attributes are in `others`, written after these, so they always win.
+  const attributes = others as React.HTMLAttributes<HTMLElement>;
+  const isNamedByCaller = !!(attributes['aria-label'] || attributes['aria-labelledby']);
+  const tooltipText = typeof tooltip === 'string' && tooltip ? tooltip : undefined;
+  // A label that is an element is read as the content.
+  const name = hasLabel ? (typeof label === 'string' ? label : undefined) : tooltipText;
+  const isTooltipTheName = name === tooltipText && !isNamedByCaller;
+  const hasWords = !!(name || hasLabel || description || isNamedByCaller || attributes.title);
 
   // The tooltip has to open without a mouse, so the light takes the focus for it, unless the caller
   // turned the tooltip or its focus event off, or hid the light from assistive technology.
@@ -264,7 +263,7 @@ export const Led = polymorphicFactory<LedFactory>((_props) => {
     !!tooltip &&
     !tooltipProps?.disabled &&
     tooltipProps?.events?.focus !== false &&
-    String(aria['aria-hidden']) !== 'true';
+    String(attributes['aria-hidden']) !== 'true';
 
   const handleClick = isInteractive ? () => onChange(!value) : undefined;
   const handleKeyDown = isInteractive
@@ -282,9 +281,7 @@ export const Led = polymorphicFactory<LedFactory>((_props) => {
       role={isInteractive ? 'switch' : hasWords ? 'status' : undefined}
       aria-checked={isInteractive ? value : undefined}
       aria-label={name}
-      aria-description={
-        description ?? (typeof tooltip === 'string' && tooltip !== name ? tooltip : undefined)
-      }
+      aria-description={description ?? (isTooltipTheName ? undefined : tooltipText)}
       tabIndex={isInteractive || opensOnFocus ? 0 : undefined}
       onClick={handleClick}
       onKeyDown={handleKeyDown}
