@@ -102,7 +102,7 @@ Use the `tooltip` prop to display a tooltip on hover, on focus and on touch. Thi
 
 <Demo data={demos.tooltip} />
 
-To keep the tooltip for the pointer only, with no Tab stop, turn its other events off. A string tooltip still reaches screen readers, as the name of the LED or, when there is a `label`, as its description:
+To keep the tooltip for the pointer only, with no Tab stop, turn its other events off. A string tooltip still reaches screen readers, as the name of the LED or, when a `label` or an `aria-label` names it, as its description:
 
 ```tsx
 <Led
@@ -173,7 +173,7 @@ The color of an LED says nothing to a screen reader, so its words have to: "API:
 
 ### Led
 
-- A `label` is its name. With no label the name is the `tooltip`, if it is a string; with both, the tooltip is the description. `description` replaces it
+- A `label` is its name, also when it is an element, and an `aria-label` takes its place. With neither, the name is the `tooltip`, if it is a string; next to one of them, the tooltip is the description. `description` replaces it
 - With no `label` and no string `tooltip`, give it an `aria-label`:
 
 ```tsx
