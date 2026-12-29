@@ -1,12 +1,12 @@
-import fs from 'node:fs';
-import path from 'node:path';
+import { render, screen, userEvent } from '@mantine-tests/core';
 import { rem } from '@mantine/core';
-import { render } from '@mantine-tests/core';
 import React from 'react';
 import { LedGroup } from './Group';
 import { Led } from './Led';
 import { LedMatrix } from './Matrix';
 import { LedSevenSegment } from './SevenSegment';
+import fs from 'node:fs';
+import path from 'node:path';
 
 describe('Led', () => {
   it('renders without crashing', () => {
@@ -85,15 +85,13 @@ describe('Led', () => {
 
   // Label position
   it('does not set data-label-position when label is not provided', () => {
-    const { container } = render(<Led labelPosition="left" />);
-    const root = container.querySelector('[role="status"]');
-    expect(root?.hasAttribute('data-label-position')).toBeFalsy();
+    render(<Led data-testid="led" labelPosition="left" />);
+    expect(screen.getByTestId('led')).not.toHaveAttribute('data-label-position');
   });
 
   it('does not set data-label-position when label is empty string', () => {
-    const { container } = render(<Led label="" labelPosition="left" />);
-    const root = container.querySelector('[role="status"]');
-    expect(root?.hasAttribute('data-label-position')).toBeFalsy();
+    render(<Led data-testid="led" label="" labelPosition="left" />);
+    expect(screen.getByTestId('led')).not.toHaveAttribute('data-label-position');
   });
 
   it('applies data-label-position="left" when labelPosition is left', () => {
@@ -103,14 +101,28 @@ describe('Led', () => {
   });
 
   // Accessibility (non-interactive)
-  it('has role="status" when not interactive', () => {
-    const { container } = render(<Led />);
-    expect(container.querySelector('[role="status"]')).toBeTruthy();
+  it.each([
+    ['a string label', <Led key="a" label="API: online" />, 'API: online'],
+    ['a string tooltip', <Led key="b" tooltip="Service unavailable" />, 'Service unavailable'],
+    ['an aria-label', <Led key="c" aria-label="Power: on" />, 'Power: on'],
+    ['an aria-label over the label', <Led key="d" label="API" aria-label="API: on" />, 'API: on'],
+  ])('has role="status" and is named by %s', (_, ui, name) => {
+    render(ui);
+    expect(screen.getByRole('status', { name })).toBeInTheDocument();
   });
 
-  it('sets aria-label from string label', () => {
-    const { container } = render(<Led label="Online" />);
-    expect(container.querySelector('[aria-label="Online"]')).toBeTruthy();
+  it('keeps role="status" when the label is an element, which is read as its content', () => {
+    render(<Led label={<b>Online</b>} />);
+    expect(screen.getByRole('status')).toHaveTextContent('Online');
+  });
+
+  it.each([
+    ['no label', <Led key="a" />],
+    ['an empty label', <Led key="b" label="" />],
+  ])('is not a status region with %s: there is nothing to announce', (_, ui) => {
+    const { container } = render(ui);
+    expect(screen.queryByRole('status')).toBeNull();
+    expect(container.querySelector('[aria-label]')).toBeNull();
   });
 
   it('sets aria-description when description is provided', () => {
@@ -121,7 +133,7 @@ describe('Led', () => {
 
   // Polymorphic
   it('supports polymorphic component prop', () => {
-    const { container } = render(<Led component="span" />);
+    const { container } = render(<Led component="span" label="Online" />);
     const root = container.querySelector('[role="status"]');
     expect(root?.tagName.toLowerCase()).toBe('span');
   });
@@ -201,9 +213,57 @@ describe('Led', () => {
   });
 
   // Tooltip
-  it('renders component when tooltip prop is set', () => {
-    const { container } = render(<Led tooltip="Status info" />);
-    expect(container.querySelector('[role="status"]')).toBeTruthy();
+  it('opens the tooltip from the keyboard', async () => {
+    render(<Led tooltip="Service unavailable" />);
+    expect(screen.queryByRole('tooltip')).toBeNull();
+    await userEvent.tab();
+    expect(screen.getByRole('status')).toHaveFocus();
+    expect(await screen.findByRole('tooltip')).toHaveTextContent('Service unavailable');
+  });
+
+  it('opens a tooltip that is not a string too', async () => {
+    render(<Led label="API" tooltip={<b>Down since 9:40</b>} />);
+    await userEvent.tab();
+    expect(await screen.findByRole('tooltip')).toHaveTextContent('Down since 9:40');
+  });
+
+  it('gives a string tooltip as the description when the label is the name', () => {
+    render(<Led label="API" tooltip="Down since 9:40" />);
+    const led = screen.getByRole('status', { name: 'API' });
+    expect(led).toHaveAttribute('aria-description', 'Down since 9:40');
+  });
+
+  it('keeps the description of the caller over the tooltip', () => {
+    render(<Led label="API" tooltip="Down" description="The public one" />);
+    expect(screen.getByRole('status')).toHaveAttribute('aria-description', 'The public one');
+  });
+
+  it.each([
+    ['there is no tooltip', <Led key="a" data-testid="led" label="API" />, null],
+    [
+      'the tooltip is disabled',
+      <Led key="b" data-testid="led" tooltip="x" tooltipProps={{ disabled: true }} />,
+      null,
+    ],
+    [
+      'the tooltip does not open on focus',
+      <Led
+        key="c"
+        data-testid="led"
+        tooltip="x"
+        tooltipProps={{ events: { hover: true, focus: false, touch: false } }}
+      />,
+      null,
+    ],
+    [
+      'the light is hidden from assistive technology',
+      <Led key="d" data-testid="led" tooltip="x" aria-hidden />,
+      null,
+    ],
+    ['the caller says so', <Led key="e" data-testid="led" tooltip="x" tabIndex={-1} />, '-1'],
+  ])('is not a tab stop when %s', (_, ui, tabIndex) => {
+    render(ui);
+    expect(screen.getByTestId('led').getAttribute('tabindex')).toBe(tabIndex);
   });
 
   // onAnimationEnd
@@ -275,6 +335,24 @@ describe('LedGroup', () => {
     const ref = React.createRef<HTMLDivElement>();
     render(<LedGroup ref={ref} value={1} count={2} />);
     expect(ref.current).toBeTruthy();
+  });
+});
+
+describe('LedGroup accessibility', () => {
+  it.each([
+    [<LedGroup key="a" value={3} count={5} />, '3 of 5'],
+    [<LedGroup key="b" value={[true, false, true]} />, '2 of 3'],
+    [<LedGroup key="c" value={9} count={5} />, '5 of 5'],
+    [<LedGroup key="d" value={0} />, '0 of 5'],
+    [<LedGroup key="e" count={4} />, '4 of 4'],
+  ])('gives its value as the name of one image', (ui, name) => {
+    render(ui);
+    expect(screen.getByRole('img', { name })).toBeInTheDocument();
+  });
+
+  it('lets the caller change the wording', () => {
+    render(<LedGroup value={3} aria-label="Signal: 3 bars out of 5" />);
+    expect(screen.getByRole('img', { name: 'Signal: 3 bars out of 5' })).toBeInTheDocument();
   });
 });
 
@@ -385,6 +463,29 @@ describe('LedSevenSegment', () => {
     const ref = React.createRef<HTMLDivElement>();
     render(<LedSevenSegment ref={ref} value={0} />);
     expect(ref.current).toBeTruthy();
+  });
+});
+
+describe('LedSevenSegment accessibility', () => {
+  it.each([
+    [<LedSevenSegment key="a" value="12:34" />, '12:34'],
+    [<LedSevenSegment key="b" value={42} />, '42'],
+    [<LedSevenSegment key="c" value={0} />, '0'],
+    [<LedSevenSegment key="d" value={5} padStart={3} />, '5'],
+  ])('gives its value as the name of one image', (ui, name) => {
+    render(ui);
+    expect(screen.getByRole('img', { name })).toBeInTheDocument();
+  });
+
+  it('lets the caller change the wording', () => {
+    render(<LedSevenSegment value="12" aria-label="12 minutes left" />);
+    expect(screen.getByRole('img', { name: '12 minutes left' })).toBeInTheDocument();
+  });
+
+  it.each([undefined, '', ' '])('has no name and no role with nothing to show (%p)', (value) => {
+    render(<LedSevenSegment value={value} data-testid="display" />);
+    expect(screen.queryByRole('img')).toBeNull();
+    expect(screen.getByTestId('display')).not.toHaveAttribute('aria-label');
   });
 });
 
