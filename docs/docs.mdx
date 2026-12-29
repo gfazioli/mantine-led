@@ -173,7 +173,7 @@ The color of an LED says nothing to a screen reader, so its words have to: "API:
 
 ### Led
 
-- A `label` is its name, also when it is an element, and an `aria-label` takes its place. With neither, the name is the `tooltip`, if it is a string; next to one of them, the tooltip is the description. `description` replaces it
+- A `label` is its name, also when it is an element with text in it (an icon alone needs an `aria-label`), and an `aria-label` takes its place. With neither, the name is the `tooltip`, if it is a string; next to one of them, the tooltip is the description. `description` replaces it
 - With no `label` and no string `tooltip`, give it an `aria-label`:
 
 ```tsx
