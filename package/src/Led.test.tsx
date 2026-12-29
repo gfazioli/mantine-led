@@ -107,17 +107,24 @@ describe('Led', () => {
     ['an aria-label', <Led key="c" aria-label="Power: on" />, 'Power: on'],
     ['an aria-label over the label', <Led key="d" label="API" aria-label="API: on" />, 'API: on'],
     ['a title', <Led key="e" title="Online" />, 'Online'],
+    ['a number', <Led key="f" label={5} />, '5'],
   ])('has role="status" and is named by %s', (_, ui, name) => {
     render(ui);
     expect(screen.getByRole('status', { name })).toBeInTheDocument();
   });
 
-  it('keeps role="status" when the label is an element, which is read as its content', () => {
-    render(<Led label={<b>Online</b>} tooltip="Since 9:40" />);
-    const led = screen.getByRole('status');
-    expect(led).toHaveTextContent('Online');
-    expect(led).not.toHaveAttribute('aria-label');
+  it.each([
+    ['a status', {}, 'status'],
+    ['a switch', { onChange: () => {} }, 'switch'],
+  ])('names %s after a label that is an element', (_, props, role) => {
+    render(<Led label={<b>Online</b>} tooltip="Since 9:40" {...props} />);
+    const led = screen.getByRole(role, { name: 'Online' });
     expect(led).toHaveAttribute('aria-description', 'Since 9:40');
+  });
+
+  it('lets an aria-label win over a label that is an element', () => {
+    render(<Led label={<b>Online</b>} aria-label="API: online" />);
+    expect(screen.getByRole('status', { name: 'API: online' })).toBeInTheDocument();
   });
 
   it.each([
@@ -252,8 +259,11 @@ describe('Led', () => {
     expect(led).toHaveAttribute('aria-description', 'Refused since 9:40');
   });
 
-  it('does not repeat a tooltip that is already the name', () => {
-    render(<Led tooltip="Refused since 9:40" />);
+  it.each([
+    ['by itself', {}],
+    ['with the same aria-label', { 'aria-label': 'Refused since 9:40' }],
+  ])('does not repeat a tooltip that is already the name, %s', (_, attributes) => {
+    render(<Led tooltip="Refused since 9:40" {...attributes} />);
     expect(screen.getByRole('status')).not.toHaveAttribute('aria-description');
   });
 

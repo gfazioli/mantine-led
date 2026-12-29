@@ -18,7 +18,7 @@ import {
   type MantineSize,
   type TooltipProps,
 } from '@mantine/core';
-import React from 'react';
+import React, { useId } from 'react';
 import { LedGroup } from './Group';
 import { LedMatrix } from './Matrix';
 import { LedSevenSegment } from './SevenSegment';
@@ -252,9 +252,13 @@ export const Led = polymorphicFactory<LedFactory>((_props) => {
   const attributes = others as React.HTMLAttributes<HTMLElement>;
   const isNamedByCaller = !!(attributes['aria-label'] || attributes['aria-labelledby']);
   const tooltipText = typeof tooltip === 'string' && tooltip ? tooltip : undefined;
-  // A label that is an element is read as the content.
-  const name = hasLabel ? (typeof label === 'string' ? label : undefined) : tooltipText;
-  const isTooltipTheName = name === tooltipText && !isNamedByCaller;
+  // A label that is an element names the LED through its id: a `status` is not named by its content.
+  const isTextLabel = typeof label === 'string' || typeof label === 'number';
+  const name = hasLabel ? (isTextLabel ? String(label) : undefined) : tooltipText;
+  const labelId = useId();
+  const labelledBy = hasLabel && !isTextLabel && !isNamedByCaller ? labelId : undefined;
+  const isTooltipTheName =
+    (attributes['aria-label'] ?? name) === tooltipText && !attributes['aria-labelledby'];
   const hasWords = !!(name || hasLabel || description || isNamedByCaller || attributes.title);
 
   // The tooltip has to open without a mouse, so the light takes the focus for it, unless the caller
@@ -281,6 +285,7 @@ export const Led = polymorphicFactory<LedFactory>((_props) => {
       role={isInteractive ? 'switch' : hasWords ? 'status' : undefined}
       aria-checked={isInteractive ? value : undefined}
       aria-label={name}
+      aria-labelledby={labelledBy}
       aria-description={description ?? (isTooltipTheName ? undefined : tooltipText)}
       tabIndex={isInteractive || opensOnFocus ? 0 : undefined}
       onClick={handleClick}
@@ -311,7 +316,11 @@ export const Led = polymorphicFactory<LedFactory>((_props) => {
         <Box {...getStyles('glow')} />
         <Box {...getStyles('light')} />
       </Box>
-      {hasLabel && <Box {...getStyles('label')}>{label}</Box>}
+      {hasLabel && (
+        <Box id={labelledBy} {...getStyles('label')}>
+          {label}
+        </Box>
+      )}
     </Box>
   );
 
