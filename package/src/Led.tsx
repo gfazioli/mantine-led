@@ -96,7 +96,7 @@ export interface LedBaseProps {
   /** Called when LED is clicked, makes LED interactive */
   onChange?: (value: boolean) => void;
 
-  /** Tooltip content */
+  /** Tooltip content. It opens on hover, on focus and on touch, so the LED takes the focus */
   tooltip?: React.ReactNode;
 
   /** Props passed to the Tooltip component */
@@ -141,6 +141,9 @@ const defaultProps: Partial<LedProps> = {
   labelPosition: 'right',
   shape: 'circle',
 };
+
+/** Mantine's `Tooltip` opens under a pointer only: this one opens for a keyboard and a finger too. */
+const TOOLTIP_EVENTS = { hover: true, focus: true, touch: true };
 
 function resolveGradient(
   gradient: MantineGradient | undefined,
@@ -241,6 +244,27 @@ export const Led = polymorphicFactory<LedFactory>((_props) => {
   });
 
   const isInteractive = !!onChange;
+  const hasLabel = label !== undefined && label !== null && label !== '';
+
+  // The caller's own `aria-*` are in `others`, written after these, so they always win.
+  const aria = others as React.AriaAttributes;
+  const name =
+    typeof label === 'string' && label ? label : typeof tooltip === 'string' ? tooltip : undefined;
+  const hasWords = !!(
+    name ||
+    hasLabel ||
+    description ||
+    aria['aria-label'] ||
+    aria['aria-labelledby']
+  );
+
+  // The tooltip has to open without a mouse, so the light takes the focus for it, unless the caller
+  // turned the tooltip or its focus event off, or hid the light from assistive technology.
+  const opensOnFocus =
+    !!tooltip &&
+    !tooltipProps?.disabled &&
+    tooltipProps?.events?.focus !== false &&
+    String(aria['aria-hidden']) !== 'true';
 
   const handleClick = isInteractive ? () => onChange(!value) : undefined;
   const handleKeyDown = isInteractive
@@ -254,21 +278,21 @@ export const Led = polymorphicFactory<LedFactory>((_props) => {
 
   const content = (
     <Box
-      role={isInteractive ? 'switch' : 'status'}
+      // With no words there is nothing to announce, and an empty live region is only noise.
+      role={isInteractive ? 'switch' : hasWords ? 'status' : undefined}
       aria-checked={isInteractive ? value : undefined}
-      aria-label={
-        typeof label === 'string' ? label : typeof tooltip === 'string' ? tooltip : undefined
+      aria-label={name}
+      aria-description={
+        description ?? (typeof tooltip === 'string' && tooltip !== name ? tooltip : undefined)
       }
-      aria-description={description}
-      tabIndex={isInteractive ? 0 : undefined}
+      tabIndex={isInteractive || opensOnFocus ? 0 : undefined}
       onClick={handleClick}
       onKeyDown={handleKeyDown}
       {...getStyles('root')}
       {...others}
       mod={[
         {
-          'label-position':
-            label !== undefined && label !== null && label !== '' ? labelPosition : undefined,
+          'label-position': hasLabel ? labelPosition : undefined,
           interactive: isInteractive,
         },
         mod,
@@ -290,15 +314,13 @@ export const Led = polymorphicFactory<LedFactory>((_props) => {
         <Box {...getStyles('glow')} />
         <Box {...getStyles('light')} />
       </Box>
-      {label !== undefined && label !== null && label !== '' && (
-        <Box {...getStyles('label')}>{label}</Box>
-      )}
+      {hasLabel && <Box {...getStyles('label')}>{label}</Box>}
     </Box>
   );
 
   if (tooltip) {
     return (
-      <Tooltip label={tooltip} {...tooltipProps}>
+      <Tooltip label={tooltip} events={TOOLTIP_EVENTS} {...tooltipProps}>
         {content}
       </Tooltip>
     );

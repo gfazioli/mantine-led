@@ -156,8 +156,11 @@ export const LedGroup = factory<LedGroupFactory>((_props) => {
 
   const ledCount = Array.isArray(value) ? value.length : (count ?? 5);
 
-  const leds = Array.from({ length: ledCount }, (_, i) => {
-    const isOn = Array.isArray(value) ? value[i] : typeof value === 'number' ? i < value : true;
+  const states = Array.from({ length: ledCount }, (_, i) =>
+    Array.isArray(value) ? value[i] : typeof value === 'number' ? i < value : true
+  );
+
+  const leds = states.map((isOn, i) => {
     const ledColor = colorScale ? getScaleColor(i, ledCount, colorScale) : color;
     const ledDelay = animationDelay !== undefined ? animationDelay * i : undefined;
 
@@ -183,7 +186,13 @@ export const LedGroup = factory<LedGroupFactory>((_props) => {
   });
 
   return (
-    <Box {...getStyles('root')} {...others}>
+    <Box
+      // One picture with its value as the name; an `aria-label` in `others` changes the wording.
+      role="img"
+      aria-label={`${states.filter(Boolean).length} of ${ledCount}`}
+      {...getStyles('root')}
+      {...others}
+    >
       {leds}
     </Box>
   );

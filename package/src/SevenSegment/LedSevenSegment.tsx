@@ -174,6 +174,8 @@ export const LedSevenSegment = factory<LedSevenSegmentFactory>((_props) => {
   });
 
   let displayStr = value !== undefined ? String(value) : '';
+  // Taken before `padStart`, so the zeros it adds are not read.
+  const name = displayStr.trim() ? displayStr : undefined;
   if (padStart && padStart > 0) {
     const separators: { index: number; char: string }[] = [];
     let digitCount = 0;
@@ -205,7 +207,13 @@ export const LedSevenSegment = factory<LedSevenSegmentFactory>((_props) => {
   });
 
   return (
-    <Box {...getStyles('root')} {...others}>
+    <Box
+      // One picture with its value as the name; an `aria-label` in `others` changes the wording.
+      role={name && 'img'}
+      aria-label={name}
+      {...getStyles('root')}
+      {...others}
+    >
       {elements}
     </Box>
   );

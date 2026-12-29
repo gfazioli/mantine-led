@@ -98,9 +98,18 @@ Provide an `onChange` callback to make the LED clickable and toggleable. The LED
 
 ## Tooltip
 
-Use the `tooltip` prop to display a tooltip on hover. This is useful for compact dashboards where LEDs are small and need contextual information. Use `tooltipProps` to customize the underlying Mantine [Tooltip](https://mantine.dev/core/tooltip/) component — you can control `position`, `withArrow`, `color`, `multiline`, and any other Tooltip prop:
+Use the `tooltip` prop to display a tooltip on hover, on focus and on touch. This is useful for compact dashboards where LEDs are small and need contextual information. An LED with a tooltip takes the focus, so that the keyboard can open it too: it is one more Tab stop. Use `tooltipProps` to customize the underlying Mantine [Tooltip](https://mantine.dev/core/tooltip/) component — you can control `position`, `withArrow`, `color`, `multiline`, and any other Tooltip prop:
 
 <Demo data={demos.tooltip} />
+
+To keep the tooltip for the pointer only, with no Tab stop, turn its other events off. A string tooltip still reaches screen readers, as the name of the LED or, when there is a `label`, as its description:
+
+```tsx
+<Led
+  tooltip="Service unavailable"
+  tooltipProps={{ events: { hover: true, focus: false, touch: false } }}
+/>
+```
 
 ## Labels
 
@@ -160,12 +169,40 @@ A real-time clock using `Led.SevenSegment` with hours, minutes, and seconds:
 
 ## Accessibility
 
-The Led component follows WAI-ARIA best practices:
+The color of an LED says nothing to a screen reader, so its words have to: "API: offline" is better than "API".
 
-- Non-interactive LEDs use `role="status"` with optional `aria-label` from string labels
-- Interactive LEDs (with `onChange`) use `role="switch"` with `aria-checked` and keyboard support (Enter, Space)
-- Use the `description` prop to add `aria-description` for screen readers
-- Animations are automatically disabled when the user has `prefers-reduced-motion: reduce` enabled
+### Led
+
+- A `label` is its name. With no string label the name is the `tooltip`, if it is a string; with both, the tooltip is the description. `description` replaces it
+- With no `label` and no string `tooltip`, give it an `aria-label`:
+
+```tsx
+<Led value={online} aria-label={online ? 'API: online' : 'API: offline'} />
+```
+
+- When the words beside it already say its state, mark it as decoration with `aria-hidden`: it is then no Tab stop either
+- An LED with words is a `status` region, which screen readers announce when its text changes. One with no words has no role, so nothing is announced
+- With `onChange` it is a `switch`, with `aria-checked` and the Enter and Space keys. A switch always needs a name
+- The tooltip opens on hover, on focus and on touch, whatever its content. With a tooltip that is not a string, add a `label` or an `aria-label`
+
+### Led.Group, Led.SevenSegment and Led.Matrix
+
+- `Led.Group` is an image named after its value, such as "3 of 5"
+- `Led.SevenSegment` is an image named after its `value`, such as "12:34", without the zeros added by `padStart`
+- `Led.Matrix` can draw anything, so it has no name of its own: give it `role="img"` and an `aria-label`, or `aria-hidden` if it is decoration
+
+Change the wording with `aria-label`:
+
+```tsx
+<Led.Group value={3} aria-label="Signal: 3 bars out of 5" />
+<Led.SevenSegment value={minutes} aria-label={`${minutes} minutes left`} />
+```
+
+A value that changes is not announced by itself, so a clock does not talk every second.
+
+### Motion
+
+Animations are automatically disabled when the user has `prefers-reduced-motion: reduce` enabled.
 
 ## Use Cases
 
