@@ -1,9 +1,9 @@
 .root {
-  --seven-seg-size-xs: 24px;
-  --seven-seg-size-sm: 36px;
-  --seven-seg-size-md: 48px;
-  --seven-seg-size-lg: 64px;
-  --seven-seg-size-xl: 96px;
+  --seven-seg-size-xs: calc(1.5rem * var(--mantine-scale));
+  --seven-seg-size-sm: calc(2.25rem * var(--mantine-scale));
+  --seven-seg-size-md: calc(3rem * var(--mantine-scale));
+  --seven-seg-size-lg: calc(4rem * var(--mantine-scale));
+  --seven-seg-size-xl: calc(6rem * var(--mantine-scale));
 
   display: inline-flex;
   align-items: flex-end;

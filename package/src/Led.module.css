@@ -1,10 +1,10 @@
 /* Keep size values in sync with LED_SIZES in LedIndicator.tsx */
 .root {
-  --led-size-xs: 8px;
-  --led-size-sm: 12px;
-  --led-size-md: 20px;
-  --led-size-lg: 32px;
-  --led-size-xl: 48px;
+  --led-size-xs: calc(0.5rem * var(--mantine-scale));
+  --led-size-sm: calc(0.75rem * var(--mantine-scale));
+  --led-size-md: calc(1.25rem * var(--mantine-scale));
+  --led-size-lg: calc(2rem * var(--mantine-scale));
+  --led-size-xl: calc(3rem * var(--mantine-scale));
 
   display: inline-flex;
   align-items: center;
@@ -29,6 +29,7 @@
 
 .led {
   position: relative;
+  flex-shrink: 0;
   width: var(--led-size);
   height: var(--led-size);
   border-radius: var(--led-radius);
