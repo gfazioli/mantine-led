@@ -28,11 +28,11 @@ function resolveGradient(
 
 // Keep in sync with --led-size-* custom properties in Led.module.css
 const LED_SIZES: Record<string, string> = {
-  xs: '8px',
-  sm: '12px',
-  md: '20px',
-  lg: '32px',
-  xl: '48px',
+  xs: rem(8),
+  sm: rem(12),
+  md: rem(20),
+  lg: rem(32),
+  xl: rem(48),
 };
 
 function resolveLedSize(size: MantineSize | (string & {}) | number | undefined): string {

@@ -1,3 +1,6 @@
+import fs from 'node:fs';
+import path from 'node:path';
+import { rem } from '@mantine/core';
 import { render } from '@mantine-tests/core';
 import React from 'react';
 import { LedGroup } from './Group';
@@ -382,5 +385,31 @@ describe('LedSevenSegment', () => {
     const ref = React.createRef<HTMLDivElement>();
     render(<LedSevenSegment ref={ref} value={0} />);
     expect(ref.current).toBeTruthy();
+  });
+});
+
+describe('Size scales', () => {
+  // A keyword and the number it stands for must be the same LED, whatever `theme.scale` and the root
+  // font are: a number goes through `rem()`, so the stylesheets have to say what `rem()` says.
+  const read = (file: string) => fs.readFileSync(path.join(__dirname, file), 'utf8');
+  const declared = (css: string, name: string) =>
+    css.match(new RegExp(`${name}:\\s*([^;]+);`))?.[1].trim();
+
+  const led = { xs: 8, sm: 12, md: 20, lg: 32, xl: 48 };
+  const display = { xs: 24, sm: 36, md: 48, lg: 64, xl: 96 };
+
+  it.each(Object.entries(led))('Led %s is %ipx in rem', (size, px) => {
+    expect(declared(read('Led.module.css'), `--led-size-${size}`)).toBe(rem(px));
+  });
+
+  it.each(Object.entries(led))('Led.Group %s is %ipx in rem', (size, px) => {
+    const { container } = render(<LedGroup value={1} count={1} size={size} />);
+    const light = container.querySelector<HTMLElement>('[data-variant]');
+    expect(light?.style.getPropertyValue('--led-size')).toBe(rem(px));
+  });
+
+  it.each(Object.entries(display))('Led.SevenSegment %s is %ipx in rem', (size, px) => {
+    const css = read('SevenSegment/LedSevenSegment.module.css');
+    expect(declared(css, `--seven-seg-size-${size}`)).toBe(rem(px));
   });
 });

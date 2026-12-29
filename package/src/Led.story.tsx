@@ -496,3 +496,14 @@ export function SevenSegmentStory() {
     </Stack>
   );
 }
+
+/** The light keeps its size and the label wraps beside it. */
+export function LongLabel() {
+  const label = 'Washer 1: finished, please take your clothes out';
+  return (
+    <Stack w={228} p="md">
+      <Led size="xl" variant="3d" label={label} />
+      <Led size="xl" variant="3d" shape="rectangle" labelPosition="left" label={label} />
+    </Stack>
+  );
+}
