@@ -2,7 +2,7 @@
 
 > A highly customizable LED indicator component for React applications built with Mantine. Provides visual feedback for status indicators with support for colors, sizes, animations, and controlled states.
 
-- Version: 4.0.27
+- Version: 4.0.28
 - Install: `npm install @gfazioli/mantine-led`
 - Import: `import { Led } from '@gfazioli/mantine-led';`
 - Styles, required once at the root of the application, after `@mantine/core/styles.css`: `import '@gfazioli/mantine-led/styles.css';`
